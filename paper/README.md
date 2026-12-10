@@ -2,6 +2,10 @@
 
 论文写作目录。实现与实验代码分别在 `cryptoupgrade/`、`experiments/cryptoupgrade/`；本目录只负责文稿、图表和写作约束。
 
+```shell
+latexmk -pdf  evocrypt.tex
+```
+
 ## 本次论文范围
 
 本次可以写：**已实现异步升级架构**。依据是实现（`uploadCode` 只做链上登记与事件，编译加载由 event/activation 异步完成）以及 Lab1 的阶段拆分（升级交易先获得 receipt，之后才观测到各节点 `callFunc` 成功）。这证明编译加载不在该升级交易的 EVM 执行关键路径上。
