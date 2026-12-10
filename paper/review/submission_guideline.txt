@@ -1,0 +1,34 @@
+1. Camera ready guidelines
+Please make every effort to address the comments and recommendations when preparing the final version of your submission.
+
+Please ensure that you strictly follow the LNCS/CCIS Author Instructions to avoid that Springer has to reformat your paper during production. The instructions can be found in the section at
+
+https://www.springer.com/gp/computer-science/lncs/conference-proceedings-guidelines
+
+We reserve the right not to publish submissions that fail to address reviewer comments or layout instructions.
+
+*For regular paper, the page limit is *20 pages* (excluding well-marked references and appendix) .
+
+The camera ready deadline is ***12 December, 2026 ***. This year we will adopt a publication mode of post-proceedings. That means the proceedings will be available after the conference.
+---------------------
+
+2. COPYRIGHT: The Springer copyright form template is attached. Please fill in the required information (paper title and authors), and sign the form (either print out and sign, or insert your digital signature on the last page). Then convey it into pdf file.
+
+
+---------------------
+3. Final files should include the following files into one single zip file [EISA26_paper_xxx.zip] (where xxx is the paper ID in EasyChair system):
+
+i.   Latex source or word source files (re-name the main latex file as main.tex)
+ii.  A pdf file shows the camera-ready version of your paper
+iii. Springer copyright form with your signature in pdf version
+---------------------
+---------------------
+
+4. Please send your zip file of camera-ready paper to Conference Email [eisa2026@easychair.org], with the following Email title before/on 12 December 2026:
+
+*Camera Ready Files for EISA 2026 Paper Number xxx*
+---------------------
+---------------------
+
+You should receive a confirmation when the conference receives the files.
+We greatly appreciate your cooperation in these matters. Thank you again for your contributions to EISA 2026.

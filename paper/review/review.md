@@ -51,10 +51,16 @@ The threat model assumes a trusted governance account that "reviews module behav
 审稿人2：
 1. 该威胁模型假定存在一个受信任的治理账户，负责“审查模块行为”，但明确声明不对其实现的正确性做出保证。
 
-
+## 提交文件
 最后输出文件需要扫描 中文注释问题。
 
+3. Final files should include the following files into one single zip file [EISA26_paper_xxx.zip] (where xxx is the paper ID in EasyChair system):
+i.   Latex source or word source files (re-name the main latex file as main.tex)
+ii.  A pdf file shows the camera-ready version of your paper
+iii. Springer copyright form with your signature in pdf version
+
 ## 修改日志
-删除治理方不承担错误审批模块后的后果，这类防御性表述。
-WASM不一致问题，在实验部分补充wasm条件限制，浮点数、内存细节问题的处理。
-gas经济性问题，在5.4实验部分说明当前基准定价是针对PBKDF算法级别的定价，future work中写明未来需要细粒度实现对应内容。
+1. 删除治理方不承担错误审批模块后的后果，这类防御性表述。
+2. WASM不一致问题，在实验部分补充wasm条件限制，浮点数、内存细节问题的处理。
+3. gas经济性问题，在5.4实验部分说明当前基准定价是针对PBKDF算法级别的定价，future work中写明未来需要细粒度实现对应内容。
+4. 安全性分析中治理模型假设治理者可信的问题，在第4章节安全性分析威胁模型中进行了详细分析，约束了对应条件。

@@ -276,7 +276,9 @@ $\mathrm{Keccak256}$ is unkeyed, so~\eqref{eq:cr-adv} is read in the concrete se
 The WASM Runtime exposes a validation predicate $\mathsf{Validate}(C)\in\{0,1\}$ and an execution function $\mathsf{Exec}(C,x)$ whose outputs, including error outcomes, depend only on $(C,x)$ and the fixed, allowlisted host interface. It enforces bounded linear memory, import validation and the configured resource limits, and exposes no host state or capability beyond that interface.
 \end{assumption}
 
-\noindent\textbf{Adversary.} The PPT adversary $\mathcal{A}$ may (a) submit arbitrary transactions, including invocation inputs and candidate upgrade proposals, the latter admitted only subject to Assumption~\ref{asm:registry}; (b) schedule the delivery of upgrade events, delay or interrupt node-local preparation, and crash and restart nodes so that preparation retries; and (c) tamper with the node-local artifact path, i.e., replace the byte sequence $\widehat{C}$ that a node obtains when it decodes, persists or reloads an artifact, modelling corrupted caches, persisted copies and untrusted retrieval channels. It cannot violate Assumptions~\ref{asm:ledger}--\ref{asm:cr} or alter the client binary. The model thus excludes a compromised Geth binary, a broken consensus protocol, and a primitive whose underlying assumption is false. Registry validity does not imply that the registered gas parameters accurately price resource use.
+The threat model trusts the designated governance authority to assess whether a candidate module conforms to the intended algorithm specification and to verify that the submitted WASM bytecode corresponds to the reviewed source before authorizing on-chain publication. Only the designated governance account can register an upgrade. Under the stated assumptions, the security analysis establishes version-selection agreement and binds the executed artifact to the admitted registry record.
+
+\noindent\textbf{Adversary.} The PPT adversary $\mathcal{A}$ may (a) submit arbitrary transactions, including invocation requests and calls to the upgrade interface, with upgrade admission restricted to the designated governance account and subject to Assumption~\ref{asm:registry}; (b) schedule the delivery of upgrade events, delay or interrupt node-local preparation, and crash and restart nodes so that preparation retries; and (c) tamper with the node-local artifact path, i.e., replace the byte sequence $\widehat{C}$ that a node obtains when it decodes, persists or reloads an artifact, modelling corrupted caches, persisted copies and untrusted retrieval channels. It cannot violate Assumptions~\ref{asm:ledger}--\ref{asm:cr} or alter the client binary. The model thus excludes a compromised Geth binary, a broken consensus protocol, and a primitive whose underlying assumption is false. Registry validity does not imply that the registered gas parameters accurately price resource use.
 
 \smallskip
 \noindent\textbf{Security definitions.} Each experiment below runs $\mathcal{A}$ against the honest nodes in this model and outputs $1$ when $\mathcal{A}$ causes the undesirable event; the advantage of $\mathcal{A}$ is the probability of output $1$ over all coins.
@@ -435,6 +437,8 @@ This evaluation asks whether EvoCrypt makes upgradeable cryptographic algorithms
 
 Experiments used a Geth-based private Clique network running modified Geth v1.17.5-unstable on a 16-core, 32~GB Aliyun server with Ubuntu 24.04 LTS, built with Go 1.25.7. Solidity contracts were compiled with solc 0.8.26, and WASM modules were built with TinyGo 0.42.0. The experiments used wazero v1.12.0 with a 16~MiB linear-memory limit per module. The execution timeout was 5~s by default and 30~s for standalone verification of the computationally intensive algorithms. The evaluated algorithm interfaces use integers and byte strings. The evaluation did not assess cross-platform floating-point consistency or determinism when execution times out.
 
+Table~\ref{tab:eval-algorithms} gives the artifact sizes of the eight algorithms. Precompiled Contract (B) is the reference source of the client-integrated Precompiled Contract; WASM (B) is the uploaded module; Solidity (B) is the deployed runtime bytecode. Sizes and upgrade gas were remeasured on a fresh single-node Clique chain with Go 1.25.0, TinyGo 0.42.0, and solc 0.8.26 (Paris target, optimizer, 200 runs, via-IR) on an Intel Core i7-10700 host running Ubuntu 22.04.5 LTS. Upgrade transaction execution latencies are from the original run.
+
 \begin{table}[H]
     \centering
     \caption{Source and compiled artifact sizes of the evaluated algorithms.\label{tab:eval-algorithms}}
@@ -455,9 +459,7 @@ Experiments used a Geth-based private Clique network running modified Geth v1.17
     \bottomrule
     \end{tabularx}
     \par\smallskip\noindent\textsuperscript{\ensuremath{\dagger}}\scriptsize Solidity runtime bytecode includes the inherited modular-arithmetic implementation.\normalsize
-    \end{table}
-
-Table~\ref{tab:eval-algorithms} gives the artifact sizes of the eight algorithms. Precompiled Contract (B) is the reference source of the client-integrated Precompiled Contract; WASM (B) is the uploaded module; Solidity (B) is the deployed runtime bytecode. Sizes and upgrade gas were remeasured on a fresh single-node Clique chain with Go 1.25.0, TinyGo 0.42.0, and solc 0.8.26 (Paris target, optimizer, 200 runs, via-IR) on an Intel Core i7-10700 host running Ubuntu 22.04.5 LTS. Upgrade transaction execution latencies are from the original run.
+\end{table}
 
 \subsection{Upgrade Efficiency}\label{sec5.2}
 
@@ -483,8 +485,6 @@ The two paths were similar for lightweight algorithms and diverged as the algori
 
 Figure~\ref{fig:consistency-scene} shows the upgrade path on the 20-node private Clique network with staggered node startup. The upgrade transaction was submitted at block~10, and the Activation Block was set to block~20. Nodes~1--10 were started at the beginning of the experiment. Nodes~11--15 were started after the upgrade block but before the Activation Block, whereas nodes~16--20 were started after the Activation Block. This setup covered nodes already online at submission and nodes joining before or after activation.
 
-The upgrade transaction records version metadata on chain, and each node prepares the WASM module locally. The event timeline separates startup, preparation, and readiness for each node group. Together with the synchronization trace, it shows how nodes joining at different stages reach the version selected at the Activation Block. Invocations at or after the Activation Block resolve to the same active version. Geth-side handling finished within 0.54--2.34~ms, after which every evaluated node exposed the same callable version. Local readiness affects only preparation timing; version selection is fixed by the shared metadata and block height. The experiment is a controlled private-network validation and leaves wide-area propagation and adversarial delay unmeasured.
-
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.8\textwidth]{../image/consistence_scene.pdf}
@@ -492,11 +492,13 @@ The upgrade transaction records version metadata on chain, and each node prepare
 \label{fig:consistency-scene}
 \end{figure}
 
+
+The upgrade transaction records version metadata on chain, and each node prepares the WASM module locally. The event timeline separates startup, preparation, and readiness for each node group. Together with the synchronization trace, it shows how nodes joining at different stages reach the version selected at the Activation Block. Invocations at or after the Activation Block resolve to the same active version. Geth-side handling finished within 0.54--2.34~ms, after which every evaluated node exposed the same callable version. Local readiness affects only preparation timing; version selection is fixed by the shared metadata and block height. The experiment is a controlled private-network validation and leaves wide-area propagation and adversarial delay unmeasured.
+
+
 \subsection{Execution Efficiency}\label{sec5.4}
 
 Steady-state invocation was measured on a single node. PBKDF2 used HMAC-SHA-256 to derive a 32-byte key, and the iteration count varied from 1 to 100 across Solidity, the Precompiled Contract, and EvoCrypt (Figure~\ref{fig:pbkdf2-comparison}, left). Each point is the median \texttt{eth\_call} latency of thirty measured calls after warm-up, including RPC overhead and excluding compilation, upload, and deployment. EvoCrypt stayed close to Solidity when each call did little work: at one iteration the times were 0.817~ms and 0.744~ms. At 100 iterations they were 2.967~ms and 8.152~ms, a 63.6\% reduction. The Precompiled Contract path remained fastest, at 0.639~ms. The latency advantage therefore grows with the work per call.
-
-The gas experiment fixed ten PBKDF2 iterations and varied the number of calls per transaction. The previous-block threshold was not triggered, so $m_a(b)=1$ throughout. The baseline used $g_0=3000$, $\alpha=1/2$, and $N_0=2$ in Eq.~\eqref{eq:gas-schedule}; Figure~\ref{fig:pbkdf2-comparison} (right) also shows the variants $g_0=6000$, $\alpha=3/4$, and $N_0=4$. The curves report median receipt \texttt{gasUsed}, including transaction overhead and coprocessor charges. Under the baseline, EvoCrypt used less gas than Solidity at all nine call counts. One call cost 34{,}367 gas versus 297{,}297, and sixteen calls cost 2{,}703{,}489 versus 4{,}333{,}408. The saving narrowed from 88.4\% to 37.6\% as the tariff charged repeated calls more heavily. Raising $g_0$ or $\alpha$ increased that charge, and raising $N_0$ postponed the increase. With a fixed block multiplier, the PBKDF2 charge rises after the transaction reaches the call threshold and stays the same across iteration counts at a given call position.
 
 \begin{figure}[H]
 \centering
@@ -511,6 +513,8 @@ The gas experiment fixed ten PBKDF2 iterations and varied the number of calls pe
 \caption{PBKDF2 efficiency. Left: invocation latency versus iterations. Right: cumulative gas versus calls per transaction.}
 \label{fig:pbkdf2-comparison}
 \end{figure}
+
+The gas experiment fixed ten PBKDF2 iterations and varied the number of calls per transaction. The previous-block threshold was not triggered, so $m_a(b)=1$ throughout. The baseline used $g_0=3000$, $\alpha=1/2$, and $N_0=2$ in Eq.~\eqref{eq:gas-schedule}; Figure~\ref{fig:pbkdf2-comparison} (right) also shows the variants $g_0=6000$, $\alpha=3/4$, and $N_0=4$. The curves report median receipt \texttt{gasUsed}, including transaction overhead and coprocessor charges. Under the baseline, EvoCrypt used less gas than Solidity at all nine call counts. One call cost 34{,}367 gas versus 297{,}297, and sixteen calls cost 2{,}703{,}489 versus 4{,}333{,}408. The saving narrowed from 88.4\% to 37.6\% as the tariff charged repeated calls more heavily. Raising $g_0$ or $\alpha$ increased that charge, and raising $N_0$ postponed the increase. With a fixed block multiplier, the PBKDF2 charge rises after the transaction reaches the call threshold and stays the same across iteration counts at a given call position.
 
 \subsection{Functional Validation}\label{sec5.5}
 
