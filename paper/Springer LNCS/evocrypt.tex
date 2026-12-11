@@ -9,8 +9,8 @@
 }{}
 \usepackage{graphicx}
 \usepackage{float}
-% 大图独占一页的剩余空间时，flushbottom 会把空白撑进图和后文之间。
-% raggedbottom 把这段空白留在页底，使图仍紧挨对应论述。
+% When a large figure fills most of a page, flushbottom can stretch the gap below it.
+% raggedbottom leaves that space at the foot of the page, keeping the figure close to its discussion.
 \raggedbottom
 \usepackage{multirow}
 \usepackage{amsmath,amssymb,amsfonts}
@@ -23,10 +23,12 @@
 \usepackage{algorithmicx}
 \usepackage{algpseudocode}
 \usepackage{listings}
+\usepackage{xurl}
+\usepackage[colorlinks=true,citecolor=blue,urlcolor=blue,linkcolor=black]{hyperref}
 
 \usepackage{needspace}
 \usepackage{etoolbox}
-% 标题至少与数行正文同页，避免页末零散起段。
+% Reserve room for several lines of text so headings do not stand alone at the foot of a page.
 \pretocmd{\section}{\Needspace{6\baselineskip}}{}{}
 \pretocmd{\subsection}{\Needspace{5\baselineskip}}{}{}
 % Security-model environment used in Section 4; llncs provides the remaining
@@ -43,8 +45,8 @@ Qianhong Wu\inst{1,2} \orcidID{0000-0003-4604-1142} \thanks{Corresponding author
 Bo Qin\inst{3} \orcidID{0000-0002-9548-8306}  \and
 Hongzi He\inst{1}  \orcidID{0009-0001-0437-2499}  \and
 Wenkuan Xiao\inst{1}  \orcidID{0009-0002-8029-096X}  \and
-Sipeng Xie \inst{1}  \orcidID{0009-0002-6199-5673} \and
-Haochen Sun\inst{1,2}  \orcidID{} 
+Sipeng Xie \inst{1,2}  \orcidID{0009-0002-6199-5673} \and
+Haochen Sun\inst{1,2}  \orcidID{0009-0006-8014-1891} 
 }
 \authorrunning{Q. Liu et al.}
 
@@ -95,7 +97,7 @@ Gas-pricing work for EVM and rollup execution remains limited and often targets 
 
 EvoCrypt is a cryptographic coprocessor framework for dynamically upgrading contract-facing cryptographic algorithms. This section presents the system model, the upgrade protocol, and the invocation protocol that together define the design. We focus on the coordination, version-selection, and contract-facing execution rules of EvoCrypt, while the prototype implementation and experimental configuration are described in Section~\ref{sec5}.
 
-% [H] 放在 3.1 之前，使图紧接第 3 节引言，而不是掉到下一页。
+% [H] keeps the figure immediately after the Section 3 introduction, before Section 3.1.
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.9\textwidth]{../image/overview.pdf}
@@ -466,6 +468,8 @@ Table~\ref{tab:eval-algorithms} gives the artifact sizes of the eight algorithms
 
 Figure~\ref{fig:upgrade-efficiency} compares the cost of making an algorithm callable through EvoCrypt with deploying the equivalent Solidity contract. The reported latency measures upgrade transaction execution latency rather than end-to-end upgrade latency. Receipt gas is \texttt{gasUsed} for the first upload or deployment, including intrinsic and calldata costs. The Precompiled Contract path needs no separate upload.
 
+The two paths were similar for lightweight algorithms and diverged as the algorithm grew heavier. Add required 0.60~ms through EvoCrypt and 0.37~ms through Solidity, whereas SchnorrVerify required 2.34~ms and 4.30~ms. Upload gas was lower for seven of the eight algorithms, by 1.9--84.7\%. PBKDF2 required 175{,}668 gas for upload versus 388{,}984 gas for Solidity deployment, whereas Add remained more expensive at 105{,}964 versus 90{,}309 gas. Blake2b’s Solidity implementation expands its 12-round compression into a 3{,}721-byte runtime, whose code-deposit charge alone is 744{,}200 gas at 200 gas per byte, most of the 856{,}731-gas receipt. The final three EvoCrypt uploads were similar at 503{,}168--531{,}232 gas because their WASM modules were also close in size, at 46{,}102--48{,}639 bytes, resulting in similar calldata costs. A heavier algorithm can therefore be made callable without deploying a full Solidity implementation, at a lower setup cost than contract deployment. Lightweight cases stay comparable.
+
 \begin{figure}[H]
 \centering
 \begin{minipage}[t]{0.48\textwidth}
@@ -480,11 +484,11 @@ Figure~\ref{fig:upgrade-efficiency} compares the cost of making an algorithm cal
 \label{fig:upgrade-efficiency}
 \end{figure}
 
-The two paths were similar for lightweight algorithms and diverged as the algorithm grew heavier. Add required 0.60~ms through EvoCrypt and 0.37~ms through Solidity, whereas SchnorrVerify required 2.34~ms and 4.30~ms. Upload gas was lower for seven of the eight algorithms, by 1.9--84.7\%. PBKDF2 required 175{,}668 gas for upload versus 388{,}984 gas for Solidity deployment, whereas Add remained more expensive at 105{,}964 versus 90{,}309 gas. Blake2b’s Solidity implementation expands its 12-round compression into a 3{,}721-byte runtime, whose code-deposit charge alone is 744{,}200 gas at 200 gas per byte, most of the 856{,}731-gas receipt. The final three EvoCrypt uploads were similar at 503{,}168--531{,}232 gas because their WASM modules were also close in size, at 46{,}102--48{,}639 bytes, resulting in similar calldata costs. A heavier algorithm can therefore be made callable without deploying a full Solidity implementation, at a lower setup cost than contract deployment. Lightweight cases stay comparable.
-
 \subsection{Upgrade Consistency}\label{sec5.3}
 
 Figure~\ref{fig:consistency-scene} shows the upgrade path on the 20-node private Clique network with staggered node startup. The upgrade transaction was submitted at block~10, and the Activation Block was set to block~20. Nodes~1--10 were started at the beginning of the experiment. Nodes~11--15 were started after the upgrade block but before the Activation Block, whereas nodes~16--20 were started after the Activation Block. This setup covered nodes already online at submission and nodes joining before or after activation.
+
+The upgrade transaction records version metadata on chain, and each node prepares the WASM module locally. The event timeline separates startup, preparation, and readiness for each node group. Together with the synchronization trace, it shows how nodes joining at different stages reach the version selected at the Activation Block. Invocations at or after the Activation Block resolve to the same active version. Geth-side handling finished within 0.54--2.34~ms, after which every evaluated node exposed the same callable version. Local readiness affects only preparation timing; version selection is fixed by the shared metadata and block height. The experiment is a controlled private-network validation and leaves wide-area propagation and adversarial delay unmeasured.
 
 \begin{figure}[H]
 \centering
@@ -493,13 +497,11 @@ Figure~\ref{fig:consistency-scene} shows the upgrade path on the 20-node private
 \label{fig:consistency-scene}
 \end{figure}
 
-
-The upgrade transaction records version metadata on chain, and each node prepares the WASM module locally. The event timeline separates startup, preparation, and readiness for each node group. Together with the synchronization trace, it shows how nodes joining at different stages reach the version selected at the Activation Block. Invocations at or after the Activation Block resolve to the same active version. Geth-side handling finished within 0.54--2.34~ms, after which every evaluated node exposed the same callable version. Local readiness affects only preparation timing; version selection is fixed by the shared metadata and block height. The experiment is a controlled private-network validation and leaves wide-area propagation and adversarial delay unmeasured.
-
-
 \subsection{Execution Efficiency}\label{sec5.4}
 
 Steady-state invocation was measured on a single node. PBKDF2 used HMAC-SHA-256 to derive a 32-byte key, and the iteration count varied from 1 to 100 across Solidity, the Precompiled Contract, and EvoCrypt (Figure~\ref{fig:pbkdf2-comparison}, left). Each point is the median \texttt{eth\_call} latency of thirty measured calls after warm-up, including RPC overhead and excluding compilation, upload, and deployment. EvoCrypt stayed close to Solidity when each call did little work: at one iteration the times were 0.817~ms and 0.744~ms. At 100 iterations they were 2.967~ms and 8.152~ms, a 63.6\% reduction. The Precompiled Contract path remained fastest, at 0.639~ms. The latency advantage therefore grows with the work per call.
+
+The gas experiment fixed ten PBKDF2 iterations and varied the number of calls per transaction. The previous-block threshold was not triggered, so $m_a(b)=1$ throughout. The baseline used $g_0=3000$, $\alpha=1/2$, and $N_0=2$ in Eq.~\eqref{eq:gas-schedule}; Figure~\ref{fig:pbkdf2-comparison} (right) also shows the variants $g_0=6000$, $\alpha=3/4$, and $N_0=4$. The curves report median receipt \texttt{gasUsed}, including transaction overhead and coprocessor charges. Under the baseline, EvoCrypt used less gas than Solidity at all nine call counts. One call cost 34{,}367 gas versus 297{,}297, and sixteen calls cost 2{,}703{,}489 versus 4{,}333{,}408. The saving narrowed from 88.4\% to 37.6\% as the tariff charged repeated calls more heavily. Raising $g_0$ or $\alpha$ increased that charge, and raising $N_0$ postponed the increase. With a fixed block multiplier, the PBKDF2 charge rises after the transaction reaches the call threshold and stays the same across iteration counts at a given call position.
 
 \begin{figure}[H]
 \centering
@@ -514,8 +516,6 @@ Steady-state invocation was measured on a single node. PBKDF2 used HMAC-SHA-256 
 \caption{PBKDF2 efficiency. Left: invocation latency versus iterations. Right: cumulative gas versus calls per transaction.}
 \label{fig:pbkdf2-comparison}
 \end{figure}
-
-The gas experiment fixed ten PBKDF2 iterations and varied the number of calls per transaction. The previous-block threshold was not triggered, so $m_a(b)=1$ throughout. The baseline used $g_0=3000$, $\alpha=1/2$, and $N_0=2$ in Eq.~\eqref{eq:gas-schedule}; Figure~\ref{fig:pbkdf2-comparison} (right) also shows the variants $g_0=6000$, $\alpha=3/4$, and $N_0=4$. The curves report median receipt \texttt{gasUsed}, including transaction overhead and coprocessor charges. Under the baseline, EvoCrypt used less gas than Solidity at all nine call counts. One call cost 34{,}367 gas versus 297{,}297, and sixteen calls cost 2{,}703{,}489 versus 4{,}333{,}408. The saving narrowed from 88.4\% to 37.6\% as the tariff charged repeated calls more heavily. Raising $g_0$ or $\alpha$ increased that charge, and raising $N_0$ postponed the increase. With a fixed block multiplier, the PBKDF2 charge rises after the transaction reaches the call threshold and stays the same across iteration counts at a given call position.
 
 \subsection{Functional Validation}\label{sec5.5}
 
@@ -544,9 +544,7 @@ All six verifiers executed successfully. Through EvoCrypt, a contract can call e
 
 \section{Conclusion}\label{sec6}
 
-EvoCrypt addresses the problem of evolving contract-facing cryptographic capabilities without embedding complex algorithms in EVM bytecode or modifying the client for every update. Its design separates the stable contract-facing interface from replaceable client-side WASM implementations, while deterministic version selection and per-algorithm accounting preserve consistent invocation rules. The gas schedule combines a fixed base charge with transaction-local growth and a previous-block multiplier.
-
-Future work will focus on two directions. First, we will explore deterministic gas pricing based on workload parameters such as PBKDF2 iteration counts and calibrate the fees using measurements of execution time and memory use. Second, we will investigate execution and scheduling strategies to reduce the transaction-validation latency introduced by complex algorithms in the coprocessor. The aim is to limit delays to block production while preserving deterministic execution and agreement across nodes.
+EvoCrypt enables runtime upgrades of cryptographic algorithms in Geth through a stable smart contract interface and deterministic version activation. Our evaluation shows that EvoCrypt makes a wider range of cryptographic algorithms practical for smart contracts while keeping invocation costs close to those of precompiled contracts for most benchmarked algorithms. Future work will develop gas pricing that reflects the resource costs of cryptographic computation and extend EvoCrypt to coordinate multiple coprocessors, increasing its capacity to handle demanding cryptographic workloads while preserving deterministic execution across nodes.
 
 
 \begin{credits}
@@ -564,7 +562,7 @@ The authors have no competing interests to declare that are relevant
 to the content of this article.
 \end{credits}
 
-% 参考文件取消排序
+% List references in citation order.
 \bibliographystyle{splncs04-unsrt}
 \bibliography{sn-bibliography}
 

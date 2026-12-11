@@ -64,3 +64,6 @@ iii. Springer copyright form with your signature in pdf version
 2. WASM不一致问题，在实验部分补充wasm条件限制，浮点数、内存细节问题的处理。
 3. gas经济性问题，在5.4实验部分说明当前基准定价是针对PBKDF算法级别的定价，future work中写明未来需要细粒度实现对应内容。
 4. 安全性分析中治理模型假设治理者可信的问题，在第4章节安全性分析威胁模型中进行了详细分析，约束了对应条件。
+
+回应审稿人：
+We revised the camera-ready manuscript to address three points raised by the editorial committee. In the evaluation section, we clarified the WASM execution conditions used in our experiments, including how floating-point operations and memory behavior are handled to preserve deterministic execution. In Section 5.4, we clarified that the baseline gas schedule prices PBKDF2 at the algorithm level, and we identified finer-grained pricing that accounts for workload-dependent resource costs as future work. Finally, in the threat model in Section 4, we made the trusted-governance assumption explicit and specified the conditions under which the security guarantees hold.
