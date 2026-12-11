@@ -38,19 +38,20 @@
 \title{EvoCrypt: A Runtime-Upgradable Cryptographic Coprocessor for the Ethereum Virtual Machine}
 \titlerunning{EvoCrypt: A Runtime-Upgradable Cryptographic Coprocessor}
 
-\author{Anonymous Authors}
-\author{Qi Liu\inst{1} \and
-Qianhong Wu\inst{1} \and
-Bo Qin\inst{2}\and
-Hongzi He\inst{1} \and
-Wenkuan Xiao\inst{1} \and
-Sipeng Xie \inst{1} \and
-Haochen Sun\inst{1}
+\author{Qi Liu\inst{1} \orcidID{0009-0005-9480-7861}  \and
+Qianhong Wu\inst{1,2} \orcidID{0000-0003-4604-1142} \thanks{Corresponding author.} \and
+Bo Qin\inst{3} \orcidID{0000-0002-9548-8306}  \and
+Hongzi He\inst{1}  \orcidID{0009-0001-0437-2499}  \and
+Wenkuan Xiao\inst{1}  \orcidID{0009-0002-8029-096X}  \and
+Sipeng Xie \inst{1}  \orcidID{0009-0002-6199-5673} \and
+Haochen Sun\inst{1,2}  \orcidID{} 
 }
 \authorrunning{Q. Liu et al.}
 
 
-\institute{School of Cyber Science and Technology, Beihang University, Beijing 100191, China
+\institute{School of Cyber Science and Technology, Beihang University, Beijing 100191, China\\
+\email{qianhongwu502@163.com}
+\and Hangzhou Innovation Institute of Beihang University, Hangzhou, China
 \and School of Information, Renmin University of China, Beijing 100872, China}
 
 \maketitle
@@ -547,6 +548,21 @@ EvoCrypt addresses the problem of evolving contract-facing cryptographic capabil
 
 Future work will focus on two directions. First, we will explore deterministic gas pricing based on workload parameters such as PBKDF2 iteration counts and calibrate the fees using measurements of execution time and memory use. Second, we will investigate execution and scheduling strategies to reduce the transaction-validation latency introduced by complex algorithms in the coprocessor. The aim is to limit delays to block production while preserving deterministic execution and agreement across nodes.
 
+
+\begin{credits}
+\subsubsection{\ackname}
+This work is supported in part by the National Natural Science Foundation of China
+under grant 62572038, 62303037, 62272464 and U24B20144,
+the Key R\&D Program of Zhejiang Province (No. 2025C01084),
+the Zhejiang Provincial Natural Science Foundation of China under Grant No. LZ26F030002,
+Beijing-Tianjin-Hebei natural science foundation cooperation project 25JJJJC0033,
+the Fundamental Research Funds for the Central Universities,
+and the Research Funds of Renmin University of China (No. 202530187).
+
+\subsubsection{\discintname}
+The authors have no competing interests to declare that are relevant
+to the content of this article.
+\end{credits}
 
 % 参考文件取消排序
 \bibliographystyle{splncs04-unsrt}
